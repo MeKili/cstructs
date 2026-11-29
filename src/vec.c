@@ -157,6 +157,15 @@ size_t vec_index_of(const vec *v, const void *elem, int (*cmp)(const void *, con
     return (size_t)-1;
 }
 
+size_t vec_find(const vec *v, int (*predicate)(const void *elem)) {
+    for (size_t i = 0; i < v->len; i++) {
+        if (predicate(v->data + i * v->elem_size)) {
+            return i;
+        }
+    }
+    return (size_t)-1;
+}
+
 int vec_sort(vec *v, int (*cmp)(const void *, const void *)) {
     return sort_merge(v->data, v->len, v->elem_size, cmp);
 }

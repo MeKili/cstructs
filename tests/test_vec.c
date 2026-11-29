@@ -357,6 +357,42 @@ int main(void) {
 
     vec_free(&v);
 
+    /* Test vec_find. */
+    vec_init(&v, sizeof(int));
+    for (int i = 0; i < 10; i++) {
+        assert(vec_push(&v, &i) == 0);
+    }
+
+    int is_gt5(const void *elem) { return *(int *)elem > 5; }
+
+    /* Find first element > 5. */
+    assert(vec_find(&v, is_gt5) == 6);
+
+    int is_even(const void *elem) { return *(int *)elem % 2 == 0; }
+
+    /* Find first even element. */
+    assert(vec_find(&v, is_even) == 0);
+
+    int is_gt100(const void *elem) { return *(int *)elem > 100; }
+
+    /* Element not found. */
+    assert(vec_find(&v, is_gt100) == (size_t)-1);
+
+    /* Test with duplicates (finds first). */
+    vec_clear(&v);
+    int vals_find[] = {1, 2, 3, 2, 4};
+    for (int i = 0; i < 5; i++) {
+        assert(vec_push(&v, &vals_find[i]) == 0);
+    }
+    int is_eq2(const void *elem) { return *(int *)elem == 2; }
+    assert(vec_find(&v, is_eq2) == 1);
+
+    /* Test on empty vector. */
+    vec_clear(&v);
+    assert(vec_find(&v, is_gt5) == (size_t)-1);
+
+    vec_free(&v);
+
     /* Test vec_sort. */
     vec_init(&v, sizeof(int));
 
