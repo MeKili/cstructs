@@ -466,6 +466,71 @@ int main(void) {
 
     vec_free(&v);
 
+    /* Test vec_binary_search. */
+    vec_init(&v, sizeof(int));
+
+    /* Binary search in sorted vector. */
+    int sorted_vals[] = {1, 3, 5, 7, 9, 11, 13};
+    for (int i = 0; i < 7; i++) {
+        assert(vec_push(&v, &sorted_vals[i]) == 0);
+    }
+
+    /* Find element in the middle. */
+    size_t idx;
+    int search = 7;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 1);
+    assert(idx == 3);
+
+    /* Find first element. */
+    search = 1;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 1);
+    assert(idx == 0);
+
+    /* Find last element. */
+    search = 13;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 1);
+    assert(idx == 6);
+
+    /* Element not found. */
+    search = 4;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 0);
+
+    /* Element not found (too small). */
+    search = 0;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 0);
+
+    /* Element not found (too large). */
+    search = 100;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 0);
+
+    /* Single element vector. */
+    vec_clear(&v);
+    int single_elem = 42;
+    assert(vec_push(&v, &single_elem) == 0);
+    search = 42;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 1);
+    assert(idx == 0);
+
+    search = 41;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 0);
+
+    /* Empty vector. */
+    vec_clear(&v);
+    search = 5;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 0);
+
+    /* Vector with duplicates. */
+    vec_clear(&v);
+    int dups_search[] = {1, 2, 2, 2, 5};
+    for (int i = 0; i < 5; i++) {
+        assert(vec_push(&v, &dups_search[i]) == 0);
+    }
+    search = 2;
+    assert(vec_binary_search(&v, &search, cmp_int, &idx) == 1);
+    assert(idx >= 1 && idx <= 3);  /* One of the duplicate positions */
+
+    vec_free(&v);
+
     printf("test_vec: ok\n");
     return 0;
 }

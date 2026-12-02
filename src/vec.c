@@ -169,3 +169,8 @@ size_t vec_find(const vec *v, int (*predicate)(const void *elem)) {
 int vec_sort(vec *v, int (*cmp)(const void *, const void *)) {
     return sort_merge(v->data, v->len, v->elem_size, cmp);
 }
+
+int vec_binary_search(const vec *v, const void *key, int (*cmp)(const void *, const void *),
+                      size_t *out_idx) {
+    return sort_bsearch(v->data, v->len, v->elem_size, key, cmp, out_idx);
+}

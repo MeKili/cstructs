@@ -74,4 +74,9 @@ size_t vec_find(const vec *v, int (*predicate)(const void *elem));
 /* Sort elements in-place using merge sort. Returns 0 on success, -1 on allocation failure. */
 int vec_sort(vec *v, int (*cmp)(const void *, const void *));
 
+/* Binary search in a sorted vector.
+ * Returns 1 if found and sets *out_idx to the index, 0 if not found. */
+int vec_binary_search(const vec *v, const void *key, int (*cmp)(const void *, const void *),
+                      size_t *out_idx);
+
 #endif /* CSTRUCTS_VEC_H */
