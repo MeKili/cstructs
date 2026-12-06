@@ -228,6 +228,42 @@ int main(void) {
         list_free(&l);
     }
 
+    /* Test remove_at. */
+    {
+        list l;
+        list_init(&l, sizeof(int));
+
+        int vals[] = {10, 20, 30, 40, 50};
+        for (int i = 0; i < 5; i++) {
+            list_append(&l, &vals[i]);
+        }
+
+        int out;
+        assert(list_remove_at(&l, 2, &out) == 0);
+        assert(out == 30);
+        assert(list_len(&l) == 4);
+        assert(*(int *)list_at(&l, 0) == 10);
+        assert(*(int *)list_at(&l, 1) == 20);
+        assert(*(int *)list_at(&l, 2) == 40);
+        assert(*(int *)list_at(&l, 3) == 50);
+
+        assert(list_remove_at(&l, 0, &out) == 0);
+        assert(out == 10);
+        assert(list_len(&l) == 3);
+        assert(*(int *)list_at(&l, 0) == 20);
+
+        assert(list_remove_at(&l, 2, &out) == 0);
+        assert(out == 50);
+        assert(list_len(&l) == 2);
+        assert(*(int *)list_at(&l, 0) == 20);
+        assert(*(int *)list_at(&l, 1) == 40);
+
+        assert(list_remove_at(&l, 5, &out) == -1);
+        assert(list_len(&l) == 2);
+
+        list_free(&l);
+    }
+
     printf("test_list: ok\n");
     return 0;
 }

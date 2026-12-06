@@ -121,3 +121,27 @@ size_t list_index_of(const list *l, const void *elem, int (*cmp)(const void *, c
     }
     return (size_t)-1;
 }
+
+int list_remove_at(list *l, size_t i, void *out) {
+    if (i >= l->len)
+        return -1;
+
+    if (i == 0) {
+        list_pop_front(l, out);
+        return 0;
+    }
+
+    list_node *prev = l->head;
+    for (size_t j = 0; j < i - 1; j++) {
+        prev = prev->next;
+    }
+
+    list_node *node = prev->next;
+    memcpy(out, node->data, l->elem_size);
+    prev->next = node->next;
+    free(node->data);
+    free(node);
+    l->len--;
+
+    return 0;
+}

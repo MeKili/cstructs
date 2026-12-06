@@ -52,4 +52,8 @@ void list_clear(list *l);
  * Returns the index of the first matching element, or (size_t)-1 if not found. */
 size_t list_index_of(const list *l, const void *elem, int (*cmp)(const void *, const void *));
 
+/* Remove and return the element at index `i` into `*out`.
+ * Returns 0 on success, -1 if i >= len. */
+int list_remove_at(list *l, size_t i, void *out);
+
 #endif /* CSTRUCTS_LIST_H */
