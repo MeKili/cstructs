@@ -145,3 +145,39 @@ int list_remove_at(list *l, size_t i, void *out) {
 
     return 0;
 }
+
+int list_insert_at(list *l, size_t i, const void *elem) {
+    if (i > l->len)
+        return -1;
+
+    if (i == 0) {
+        return list_prepend(l, elem);
+    }
+
+    if (i == l->len) {
+        return list_append(l, elem);
+    }
+
+    list_node *node = malloc(sizeof(list_node));
+    if (!node)
+        return -1;
+
+    node->data = malloc(l->elem_size);
+    if (!node->data) {
+        free(node);
+        return -1;
+    }
+
+    memcpy(node->data, elem, l->elem_size);
+
+    list_node *prev = l->head;
+    for (size_t j = 0; j < i - 1; j++) {
+        prev = prev->next;
+    }
+
+    node->next = prev->next;
+    prev->next = node;
+    l->len++;
+
+    return 0;
+}

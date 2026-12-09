@@ -56,4 +56,8 @@ size_t list_index_of(const list *l, const void *elem, int (*cmp)(const void *, c
  * Returns 0 on success, -1 if i >= len. */
 int list_remove_at(list *l, size_t i, void *out);
 
+/* Insert a copy of `*elem` at index `i`, shifting subsequent elements.
+ * Returns 0 on success, -1 if i > len or on allocation failure. */
+int list_insert_at(list *l, size_t i, const void *elem);
+
 #endif /* CSTRUCTS_LIST_H */

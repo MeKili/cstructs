@@ -264,6 +264,46 @@ int main(void) {
         list_free(&l);
     }
 
+    /* Test insert_at. */
+    {
+        list l;
+        list_init(&l, sizeof(int));
+
+        int vals[] = {10, 30, 50};
+        for (int i = 0; i < 3; i++) {
+            list_append(&l, &vals[i]);
+        }
+
+        /* Insert at middle position. */
+        int val = 20;
+        assert(list_insert_at(&l, 1, &val) == 0);
+        assert(list_len(&l) == 4);
+        assert(*(int *)list_at(&l, 0) == 10);
+        assert(*(int *)list_at(&l, 1) == 20);
+        assert(*(int *)list_at(&l, 2) == 30);
+        assert(*(int *)list_at(&l, 3) == 50);
+
+        /* Insert at beginning. */
+        val = 5;
+        assert(list_insert_at(&l, 0, &val) == 0);
+        assert(list_len(&l) == 5);
+        assert(*(int *)list_at(&l, 0) == 5);
+        assert(*(int *)list_at(&l, 1) == 10);
+
+        /* Insert at end. */
+        val = 60;
+        assert(list_insert_at(&l, 5, &val) == 0);
+        assert(list_len(&l) == 6);
+        assert(*(int *)list_at(&l, 5) == 60);
+
+        /* Insert at invalid position. */
+        val = 99;
+        assert(list_insert_at(&l, 10, &val) == -1);
+        assert(list_len(&l) == 6);
+
+        list_free(&l);
+    }
+
     printf("test_list: ok\n");
     return 0;
 }
