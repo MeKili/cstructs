@@ -531,6 +531,70 @@ int main(void) {
 
     vec_free(&v);
 
+    /* Test vec_extend. */
+    vec_init(&v, sizeof(int));
+    vec src;
+    vec_init(&src, sizeof(int));
+
+    /* Extend empty vector with empty vector. */
+    assert(vec_extend(&v, &src) == 0);
+    assert(vec_len(&v) == 0);
+
+    /* Extend empty vector with non-empty vector. */
+    for (int i = 0; i < 3; i++) {
+        assert(vec_push(&src, &i) == 0);
+    }
+    assert(vec_extend(&v, &src) == 0);
+    assert(vec_len(&v) == 3);
+    assert(*(int *)vec_at(&v, 0) == 0);
+    assert(*(int *)vec_at(&v, 1) == 1);
+    assert(*(int *)vec_at(&v, 2) == 2);
+
+    /* Extend non-empty vector with non-empty vector. */
+    vec_clear(&src);
+    for (int i = 10; i < 13; i++) {
+        assert(vec_push(&src, &i) == 0);
+    }
+    assert(vec_extend(&v, &src) == 0);
+    assert(vec_len(&v) == 6);
+    assert(*(int *)vec_at(&v, 3) == 10);
+    assert(*(int *)vec_at(&v, 4) == 11);
+    assert(*(int *)vec_at(&v, 5) == 12);
+
+    /* Extend with many elements. */
+    vec_clear(&src);
+    for (int i = 0; i < 50; i++) {
+        assert(vec_push(&src, &i) == 0);
+    }
+    assert(vec_extend(&v, &src) == 0);
+    assert(vec_len(&v) == 56);
+
+    /* Extend with same vector (extend v with v). */
+    size_t old_len = vec_len(&v);
+    assert(vec_extend(&v, &v) == 0);
+    assert(vec_len(&v) == old_len * 2);
+    /* Check first part unchanged. */
+    for (size_t i = 0; i < old_len; i++) {
+        assert(*(int *)vec_at(&v, i) == *(int *)vec_at(&v, i + old_len));
+    }
+
+    /* Extend with different element size should fail. */
+    vec_clear(&v);
+    vec_clear(&src);
+    vec v_double;
+    vec_init(&v_double, sizeof(double));
+    for (int i = 0; i < 5; i++) {
+        assert(vec_push(&v, &i) == 0);
+    }
+    double d = 3.14;
+    assert(vec_push(&v_double, &d) == 0);
+    assert(vec_extend(&v, &v_double) == -1);
+    assert(vec_len(&v) == 5);  /* Unchanged on failure. */
+
+    vec_free(&v);
+    vec_free(&src);
+    vec_free(&v_double);
+
     printf("test_vec: ok\n");
     return 0;
 }

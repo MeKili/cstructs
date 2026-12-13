@@ -79,4 +79,8 @@ int vec_sort(vec *v, int (*cmp)(const void *, const void *));
 int vec_binary_search(const vec *v, const void *key, int (*cmp)(const void *, const void *),
                       size_t *out_idx);
 
+/* Extend vector `dst` by appending all elements from vector `src`.
+ * Both vectors must have the same element size. Returns 0 on success, -1 on allocation failure. */
+int vec_extend(vec *dst, const vec *src);
+
 #endif /* CSTRUCTS_VEC_H */

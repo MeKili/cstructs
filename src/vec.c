@@ -174,3 +174,18 @@ int vec_binary_search(const vec *v, const void *key, int (*cmp)(const void *, co
                       size_t *out_idx) {
     return sort_bsearch(v->data, v->len, v->elem_size, key, cmp, out_idx);
 }
+
+int vec_extend(vec *dst, const vec *src) {
+    if (dst->elem_size != src->elem_size) {
+        return -1;
+    }
+    if (src->len == 0) {
+        return 0;
+    }
+    if (vec_reserve(dst, dst->len + src->len) != 0) {
+        return -1;
+    }
+    memcpy(dst->data + dst->len * dst->elem_size, src->data, src->len * src->elem_size);
+    dst->len += src->len;
+    return 0;
+}
