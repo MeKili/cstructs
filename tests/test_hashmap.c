@@ -252,6 +252,131 @@ int main(void) {
         hashmap_free(&hm);
     }
 
+    /* Test contains on empty hashmap. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        assert(hashmap_contains(&hm, "missing") == 0);
+
+        hashmap_free(&hm);
+    }
+
+    /* Test contains with existing and non-existent keys. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        int val = 42;
+        assert(hashmap_set(&hm, "exists", &val) == 0);
+
+        assert(hashmap_contains(&hm, "exists") == 1);
+        assert(hashmap_contains(&hm, "missing") == 0);
+        assert(hashmap_contains(&hm, "other") == 0);
+
+        hashmap_free(&hm);
+    }
+
+    /* Test contains with multiple keys. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        const char *keys[] = {"key1", "key2", "key3", "key4", "key5"};
+        for (int i = 0; i < 5; i++) {
+            int val = i;
+            assert(hashmap_set(&hm, keys[i], &val) == 0);
+        }
+
+        for (int i = 0; i < 5; i++) {
+            assert(hashmap_contains(&hm, keys[i]) == 1);
+        }
+
+        assert(hashmap_contains(&hm, "missing") == 0);
+        assert(hashmap_contains(&hm, "absent") == 0);
+
+        hashmap_free(&hm);
+    }
+
+    /* Test contains after update. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        int val = 10;
+        assert(hashmap_set(&hm, "key", &val) == 0);
+        assert(hashmap_contains(&hm, "key") == 1);
+
+        val = 20;
+        assert(hashmap_set(&hm, "key", &val) == 0);
+        assert(hashmap_contains(&hm, "key") == 1);
+
+        hashmap_free(&hm);
+    }
+
+    /* Test contains after deletion. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        int val = 100;
+        hashmap_set(&hm, "key1", &val);
+        val = 200;
+        hashmap_set(&hm, "key2", &val);
+
+        assert(hashmap_contains(&hm, "key1") == 1);
+        assert(hashmap_contains(&hm, "key2") == 1);
+
+        assert(hashmap_delete(&hm, "key1") == 0);
+
+        assert(hashmap_contains(&hm, "key1") == 0);
+        assert(hashmap_contains(&hm, "key2") == 1);
+
+        hashmap_free(&hm);
+    }
+
+    /* Test contains with many colliding keys. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        for (int i = 0; i < 32; i++) {
+            char key[16];
+            snprintf(key, sizeof(key), "key_%d", i);
+            assert(hashmap_set(&hm, key, &i) == 0);
+        }
+
+        for (int i = 0; i < 32; i++) {
+            char key[16];
+            snprintf(key, sizeof(key), "key_%d", i);
+            assert(hashmap_contains(&hm, key) == 1);
+        }
+
+        assert(hashmap_contains(&hm, "key_999") == 0);
+
+        hashmap_free(&hm);
+    }
+
+    /* Test contains after clear. */
+    {
+        hashmap hm;
+        hashmap_init(&hm, sizeof(int));
+
+        int val = 1;
+        hashmap_set(&hm, "key1", &val);
+        hashmap_set(&hm, "key2", &val);
+
+        assert(hashmap_contains(&hm, "key1") == 1);
+        assert(hashmap_contains(&hm, "key2") == 1);
+
+        hashmap_clear(&hm);
+
+        assert(hashmap_contains(&hm, "key1") == 0);
+        assert(hashmap_contains(&hm, "key2") == 0);
+
+        hashmap_free(&hm);
+    }
+
     printf("test_hashmap: ok\n");
     return 0;
 }

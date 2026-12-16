@@ -38,4 +38,7 @@ void hashmap_clear(hashmap *hm);
 /* Free the hash map's storage and reset it to the empty state. */
 void hashmap_free(hashmap *hm);
 
+/* Check if a key exists in the hash map. Returns 1 if found, 0 if not found. */
+int hashmap_contains(const hashmap *hm, const char *key);
+
 #endif /* CSTRUCTS_HASHMAP_H */

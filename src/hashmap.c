@@ -160,3 +160,19 @@ void hashmap_free(hashmap *hm) {
     hm->buckets_count = 0;
     hm->count = 0;
 }
+
+int hashmap_contains(const hashmap *hm, const char *key) {
+    if (!hm->buckets)
+        return 0;
+
+    size_t idx = hash_key(key) % hm->buckets_count;
+    hashmap_entry *entry = hm->buckets[idx];
+
+    while (entry) {
+        if (strcmp(entry->key, key) == 0)
+            return 1;
+        entry = entry->next;
+    }
+
+    return 0;
+}
