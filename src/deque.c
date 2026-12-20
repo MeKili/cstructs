@@ -103,6 +103,10 @@ size_t deque_index_of(const deque *d, const void *elem, int (*cmp)(const void *,
     return (size_t)-1;
 }
 
+void *deque_front(const deque *d) { return deque_at(d, 0); }
+
+void *deque_back(const deque *d) { return deque_at(d, d->len - 1); }
+
 void deque_free(deque *d) {
     free(d->data);
     d->data = NULL;

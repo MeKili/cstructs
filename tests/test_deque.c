@@ -234,6 +234,33 @@ int main(void) {
     assert(deque_index_of(&d, &front_search, int_cmp) == 4);
     deque_free(&d);
 
+    deque_init(&d, sizeof(int));
+    int first = 42;
+    deque_push_back(&d, &first);
+    assert(*(int *)deque_front(&d) == 42);
+    assert(*(int *)deque_back(&d) == 42);
+    deque_free(&d);
+
+    deque_init(&d, sizeof(int));
+    int a = 1, b = 2, c = 3;
+    deque_push_back(&d, &a);
+    deque_push_back(&d, &b);
+    deque_push_back(&d, &c);
+    assert(*(int *)deque_front(&d) == 1);
+    assert(*(int *)deque_back(&d) == 3);
+    deque_free(&d);
+
+    deque_init(&d, sizeof(int));
+    for (int i = 1; i <= 10; i++) {
+        deque_push_back(&d, &i);
+    }
+    for (int i = 0; i < 3; i++) {
+        deque_pop_front(&d, &out);
+    }
+    assert(*(int *)deque_front(&d) == 4);
+    assert(*(int *)deque_back(&d) == 10);
+    deque_free(&d);
+
     printf("test_deque: ok\n");
     return 0;
 }

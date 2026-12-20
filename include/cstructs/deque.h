@@ -46,6 +46,12 @@ void deque_reverse(deque *d);
  * Returns the index of the first matching element, or (size_t)-1 if not found. */
 size_t deque_index_of(const deque *d, const void *elem, int (*cmp)(const void *, const void *));
 
+/* Return a pointer to the front element. Behaviour is undefined if `deque_len(d) == 0`. */
+void *deque_front(const deque *d);
+
+/* Return a pointer to the back element. Behaviour is undefined if `deque_len(d) == 0`. */
+void *deque_back(const deque *d);
+
 /* Free the deque's storage and reset it to the empty state. */
 void deque_free(deque *d);
 
