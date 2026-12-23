@@ -77,6 +77,34 @@ int main(void) {
     stack_free(&s);
     assert(stack_len(&s) == 0);
 
+    /* Test reserve. */
+    {
+        stack s4;
+        stack_init(&s4, sizeof(int));
+        assert(stack_capacity(&s4) == 0);
+
+        /* Reserve capacity before pushing. */
+        assert(stack_reserve(&s4, 100) == 0);
+        assert(stack_capacity(&s4) == 100);
+
+        /* Push some elements without reallocation. */
+        for (int i = 0; i < 50; i++) {
+            assert(stack_push(&s4, &i) == 0);
+        }
+        assert(stack_len(&s4) == 50);
+        assert(stack_capacity(&s4) == 100);
+
+        /* Reserve less than current capacity is a no-op. */
+        assert(stack_reserve(&s4, 50) == 0);
+        assert(stack_capacity(&s4) == 100);
+
+        /* Reserve more expands capacity. */
+        assert(stack_reserve(&s4, 200) == 0);
+        assert(stack_capacity(&s4) == 200);
+
+        stack_free(&s4);
+    }
+
     printf("test_stack: ok\n");
     return 0;
 }

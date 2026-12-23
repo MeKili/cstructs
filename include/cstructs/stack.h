@@ -33,6 +33,10 @@ size_t stack_capacity(const stack *s);
 /* Clear all elements without freeing storage. */
 void stack_clear(stack *s);
 
+/* Reserve capacity for at least `new_cap` elements. Returns 0 on success, -1 on allocation failure.
+ * If the current capacity is already >= new_cap, this is a no-op. */
+int stack_reserve(stack *s, size_t new_cap);
+
 /* Free the stack's storage and reset it to the empty state. */
 void stack_free(stack *s);
 
