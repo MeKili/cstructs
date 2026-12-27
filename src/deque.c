@@ -107,6 +107,32 @@ void *deque_front(const deque *d) { return deque_at(d, 0); }
 
 void *deque_back(const deque *d) { return deque_at(d, d->len - 1); }
 
+int deque_reserve(deque *d, size_t new_cap) {
+    if (d->cap >= new_cap)
+        return 0;
+
+    unsigned char *new_data = malloc(new_cap * d->elem_size);
+    if (new_data == NULL)
+        return -1;
+
+    if (d->len > 0) {
+        size_t first_part = d->cap - d->front;
+        if (d->len <= first_part) {
+            memcpy(new_data, d->data + d->front * d->elem_size, d->len * d->elem_size);
+        } else {
+            memcpy(new_data, d->data + d->front * d->elem_size, first_part * d->elem_size);
+            memcpy(new_data + first_part * d->elem_size, d->data,
+                   (d->len - first_part) * d->elem_size);
+        }
+    }
+
+    free(d->data);
+    d->data = new_data;
+    d->cap = new_cap;
+    d->front = 0;
+    return 0;
+}
+
 void deque_free(deque *d) {
     free(d->data);
     d->data = NULL;

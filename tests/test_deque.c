@@ -261,6 +261,51 @@ int main(void) {
     assert(*(int *)deque_back(&d) == 10);
     deque_free(&d);
 
+    deque_init(&d, sizeof(int));
+    assert(deque_capacity(&d) == 0);
+    assert(deque_reserve(&d, 20) == 0);
+    assert(deque_capacity(&d) == 20);
+    deque_free(&d);
+
+    deque_init(&d, sizeof(int));
+    for (int i = 1; i <= 5; i++) {
+        deque_push_back(&d, &i);
+    }
+    size_t old_cap = deque_capacity(&d);
+    assert(deque_reserve(&d, old_cap) == 0);
+    assert(deque_capacity(&d) == old_cap);
+    assert(deque_len(&d) == 5);
+    deque_free(&d);
+
+    deque_init(&d, sizeof(int));
+    for (int i = 1; i <= 5; i++) {
+        deque_push_back(&d, &i);
+    }
+    assert(deque_reserve(&d, 50) == 0);
+    assert(deque_capacity(&d) == 50);
+    assert(deque_len(&d) == 5);
+    for (int i = 1; i <= 5; i++) {
+        assert(*(int *)deque_at(&d, i - 1) == i);
+    }
+    deque_free(&d);
+
+    deque_init(&d, sizeof(int));
+    for (int i = 1; i <= 10; i++) {
+        deque_push_back(&d, &i);
+    }
+    for (int i = 0; i < 3; i++) {
+        deque_pop_front(&d, &out);
+    }
+    for (int i = 11; i <= 13; i++) {
+        deque_push_back(&d, &i);
+    }
+    assert(deque_reserve(&d, 50) == 0);
+    assert(deque_capacity(&d) == 50);
+    assert(deque_len(&d) == 10);
+    assert(*(int *)deque_at(&d, 0) == 4);
+    assert(*(int *)deque_at(&d, 9) == 13);
+    deque_free(&d);
+
     printf("test_deque: ok\n");
     return 0;
 }

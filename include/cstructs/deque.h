@@ -52,6 +52,10 @@ void *deque_front(const deque *d);
 /* Return a pointer to the back element. Behaviour is undefined if `deque_len(d) == 0`. */
 void *deque_back(const deque *d);
 
+/* Reserve capacity for at least `new_cap` elements. Returns 0 on success, -1 on allocation failure.
+ * If the current capacity is already >= new_cap, this is a no-op. */
+int deque_reserve(deque *d, size_t new_cap);
+
 /* Free the deque's storage and reset it to the empty state. */
 void deque_free(deque *d);
 
