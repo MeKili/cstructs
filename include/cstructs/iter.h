@@ -34,4 +34,10 @@ int iter_any(const void *arr, size_t n, size_t elem_size, int (*predicate)(const
 /* Check if all elements match a predicate. Returns 1 if true, 0 if false. */
 int iter_all(const void *arr, size_t n, size_t elem_size, int (*predicate)(const void *elem));
 
+/* Reduce (fold) an array to a single value by repeatedly applying a function.
+ * The fold function should take the accumulator and current element and update the accumulator.
+ * Returns 0 on success, -1 if the fold function returns -1 for any element. */
+int iter_reduce(const void *arr, size_t n, size_t elem_size,
+                void *acc, int (*fold)(void *acc, const void *elem));
+
 #endif /* CSTRUCTS_ITER_H */

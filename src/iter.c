@@ -112,3 +112,14 @@ int iter_all(const void *arr, size_t n, size_t elem_size, int (*predicate)(const
     }
     return 1;
 }
+
+int iter_reduce(const void *arr, size_t n, size_t elem_size,
+                void *acc, int (*fold)(void *acc, const void *elem)) {
+    const unsigned char *data = (const unsigned char *)arr;
+    for (size_t i = 0; i < n; i++) {
+        if (fold(acc, data + i * elem_size) != 0) {
+            return -1;
+        }
+    }
+    return 0;
+}

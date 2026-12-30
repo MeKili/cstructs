@@ -1,6 +1,7 @@
 #include "cstructs/iter.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,6 +13,12 @@ int double_int(const void *in, void *out) {
 }
 
 int is_even(const void *elem) { return (*(const int *)elem) % 2 == 0; }
+
+int add_to_sum(void *acc, const void *elem) {
+    int *sum_ptr = (int *)acc;
+    *sum_ptr += *(const int *)elem;
+    return 0;
+}
 
 int count_func(const void *elem) {
     (void)elem;
@@ -156,6 +163,71 @@ int main(void) {
     {
         int result = iter_all(arr, 0, elem_size, is_even);
         assert(result == 1);
+    }
+
+    {
+        int sum = 0;
+        assert(iter_reduce(arr, n, elem_size, &sum, add_to_sum) == 0);
+        assert(sum == 15);
+    }
+
+    {
+        int product = 1;
+        int multiply(void *acc, const void *elem) {
+            int *prod_ptr = (int *)acc;
+            *prod_ptr *= *(const int *)elem;
+            return 0;
+        }
+        assert(iter_reduce(arr, n, elem_size, &product, multiply) == 0);
+        assert(product == 120);
+    }
+
+    {
+        int sum2 = 0;
+        assert(iter_reduce(arr, 0, elem_size, &sum2, add_to_sum) == 0);
+        assert(sum2 == 0);
+    }
+
+    {
+        int value = 5;
+        int result = iter_reduce(&value, 1, elem_size, &value, add_to_sum);
+        assert(result == 0);
+        assert(value == 10);
+    }
+
+    {
+        typedef struct {
+            int max;
+        } acc_t;
+
+        int find_max(void *acc, const void *elem) {
+            acc_t *acc_ptr = (acc_t *)acc;
+            int val = *(const int *)elem;
+            if (val > acc_ptr->max) {
+                acc_ptr->max = val;
+            }
+            return 0;
+        }
+
+        acc_t acc = {.max = INT_MIN};
+        assert(iter_reduce(arr, n, elem_size, &acc, find_max) == 0);
+        assert(acc.max == 5);
+    }
+
+    {
+        int error_sum(void *acc, const void *elem) {
+            int *sum_ptr = (int *)acc;
+            int val = *(const int *)elem;
+            if (val > 3) {
+                return -1;
+            }
+            *sum_ptr += val;
+            return 0;
+        }
+
+        int sum = 0;
+        assert(iter_reduce(arr, n, elem_size, &sum, error_sum) == -1);
+        assert(sum == 6);
     }
 
     printf("test_iter: ok\n");
